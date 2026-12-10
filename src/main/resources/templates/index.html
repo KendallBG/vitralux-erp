@@ -21,12 +21,33 @@
         <h1>Panel principal</h1>
         <p class="text-secondary mb-4">Seleccioná un módulo para continuar.</p>
 
-        <div th:if="${!mostrarComercial and !mostrarVentas and !mostrarOrdenes and !mostrarUsuarios}"
+        <div th:if="${!mostrarComercial and !mostrarVentas and !mostrarOrdenes and !mostrarUsuarios and !mostrarCompras}"
              class="alert alert-info">
             Tu cuenta está activa. El módulo de tu perfil se habilitará en un avance posterior.
         </div>
 
         <div class="row g-3">
+            <div class="col-md-6" th:if="${mostrarCompras}">
+                <section class="card h-100 shadow-sm"><div class="card-body">
+                    <h2 class="h5">Proveedores</h2>
+                    <p>Registrá y actualizá los datos de proveedores.</p>
+                    <a th:href="@{/proveedores}" class="btn btn-primary">Abrir proveedores</a>
+                </div></section>
+            </div>
+            <div class="col-md-6" th:if="${mostrarCompras}">
+                <section class="card h-100 shadow-sm"><div class="card-body">
+                    <h2 class="h5">Compras</h2>
+                    <p>Registrá adquisiciones y sus entradas de materiales.</p>
+                    <a th:href="@{/compras}" class="btn btn-primary">Abrir compras</a>
+                </div></section>
+            </div>
+            <div class="col-md-6" th:if="${mostrarCompras}">
+                <section class="card h-100 shadow-sm"><div class="card-body">
+                    <h2 class="h5">Inventario</h2>
+                    <p>Consultá existencias y registrá movimientos.</p>
+                    <a th:href="@{/inventario}" class="btn btn-primary">Abrir inventario</a>
+                </div></section>
+            </div>
             <div class="col-md-6" th:if="${mostrarComercial}">
                 <section class="card h-100 shadow-sm">
                     <div class="card-body">

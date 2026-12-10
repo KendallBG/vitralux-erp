@@ -13,11 +13,13 @@ public class InicioController {
         boolean administrador = solicitud.isUserInRole("ADMINISTRADOR");
         boolean vendedor = solicitud.isUserInRole("VENDEDOR");
         boolean produccion = solicitud.isUserInRole("PRODUCCION");
+        boolean compras = solicitud.isUserInRole("COMPRAS");
 
         model.addAttribute("mostrarComercial", administrador || vendedor);
         model.addAttribute("mostrarVentas", administrador || vendedor || produccion);
         model.addAttribute("mostrarOrdenes", administrador || produccion);
         model.addAttribute("mostrarUsuarios", administrador);
+        model.addAttribute("mostrarCompras", administrador || compras);
 
         return "index";
     }
