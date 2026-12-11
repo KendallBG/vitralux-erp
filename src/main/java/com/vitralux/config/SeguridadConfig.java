@@ -24,6 +24,10 @@ public class SeguridadConfig {
     public SecurityFilterChain filtroDeSeguridad(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(reglas -> reglas
                 .requestMatchers("/login", "/error", "/css/**", "/favicon.ico").permitAll()
+                .requestMatchers("/reportes", "/reportes/**").hasRole("ADMINISTRADOR")
+                .requestMatchers("/instalaciones/nueva").hasRole("ADMINISTRADOR")
+                .requestMatchers("/instalaciones", "/instalaciones/**")
+                    .hasAnyRole("ADMINISTRADOR", "INSTALADOR")
                 .requestMatchers("/usuarios", "/usuarios/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/clientes/eliminar/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/ventas/*/pagos/**").hasRole("ADMINISTRADOR")

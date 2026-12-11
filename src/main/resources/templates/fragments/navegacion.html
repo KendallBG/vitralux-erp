@@ -1,15 +1,32 @@
 <!DOCTYPE html>
-<!--
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/html.html to edit this template
--->
-<html>
-    <head>
-        <title>TODO supply a title</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-    <body>
-        <div>TODO write content</div>
-    </body>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="barra" class="app-header">
+    <nav class="container py-3" aria-label="VITRALUX ERP">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <a th:href="@{/}" class="brand text-white text-decoration-none">VITRALUX ERP</a>
+            <div class="d-flex align-items-center gap-2">
+                <a th:href="@{''(lang='es')}" class="btn btn-sm btn-outline-light" lang="es" aria-label="Español">ES</a>
+                <a th:href="@{''(lang='en')}" class="btn btn-sm btn-outline-light" lang="en" aria-label="English">EN</a>
+                <form th:if="${autenticado}" th:action="@{/logout}" method="post">
+                    <button class="btn btn-sm btn-light" th:text="#{ui.025}">Cerrar sesión</button>
+                </form>
+            </div>
+        </div>
+        <div th:if="${autenticado}" class="nav flex-wrap app-links mt-3">
+            <a th:if="${esAdministrador or esVendedor}" th:href="@{/clientes}" class="nav-link" th:text="#{ui.028}">Clientes</a>
+            <a th:if="${esAdministrador or esVendedor}" th:href="@{/productos}" class="nav-link" th:text="#{ui.023}">Catálogo</a>
+            <a th:if="${esAdministrador or esVendedor}" th:href="@{/cotizaciones}" class="nav-link" th:text="#{ui.044}">Cotizaciones</a>
+            <a th:if="${esAdministrador or esVendedor or esProduccion}" th:href="@{/ventas}" class="nav-link" th:text="#{ui.181}">Ventas</a>
+            <a th:if="${esAdministrador or esCompras}" th:href="@{/proveedores}" class="nav-link" th:text="#{ui.130}">Proveedores</a>
+            <a th:if="${esAdministrador or esCompras}" th:href="@{/compras}" class="nav-link" th:text="#{ui.030}">Compras</a>
+            <a th:if="${esAdministrador or esCompras}" th:href="@{/inventario}" class="nav-link" th:text="#{ui.084}">Inventario</a>
+            <a th:if="${esAdministrador or esProduccion}" th:href="@{/ordenes}" class="nav-link" th:text="#{ui.197}">Órdenes de trabajo</a>
+            <a th:if="${esAdministrador or esInstalador}" th:href="@{/instalaciones}" class="nav-link" th:text="#{ui.082}">Instalaciones</a>
+            <a th:if="${esAdministrador}" th:href="@{/reportes}" class="nav-link" th:text="#{ui.138}">Reportes</a>
+            <a th:if="${esAdministrador}" th:href="@{/usuarios}" class="nav-link" th:text="#{ui.179}">Usuarios</a>
+        </div>
+    </nav>
+</header>
+</body>
 </html>

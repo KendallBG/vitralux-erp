@@ -1,59 +1,61 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>VITRALUX ERP | Panel principal</title>
+    <title th:text="#{ui.285}">VITRALUX ERP | Panel principal</title>
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 <body class="bg-light">
-    <header class="bg-primary">
-        <div class="container py-3 d-flex align-items-center justify-content-between">
-            <a th:href="@{/}" class="text-white text-decoration-none fw-bold">VITRALUX ERP</a>
-            <form th:action="@{/logout}" method="post">
-                <button type="submit" class="btn btn-sm btn-outline-light">Cerrar sesión</button>
-            </form>
-        </div>
-    </header>
+    <header th:replace="~{fragments/navegacion :: barra}"></header>
 
     <main class="container py-4">
-        <h1>Panel principal</h1>
-        <p class="text-secondary mb-4">Seleccioná un módulo para continuar.</p>
+        <h1 th:text="#{ui.117}">Panel principal</h1>
+        <p class="text-secondary mb-4" th:text="#{ui.150}">Seleccioná un módulo para continuar.</p>
 
-        <div th:if="${!mostrarComercial and !mostrarVentas and !mostrarOrdenes and !mostrarUsuarios and !mostrarCompras}"
-             class="alert alert-info">
+        <div th:if="${!mostrarComercial and !mostrarVentas and !mostrarOrdenes and !mostrarUsuarios and !mostrarCompras and !mostrarInstalaciones}"
+             class="alert alert-info" th:text="#{ui.176}">
             Tu cuenta está activa. El módulo de tu perfil se habilitará en un avance posterior.
         </div>
 
         <div class="row g-3">
+            <div class="col-md-6" th:if="${mostrarInstalaciones}"><section class="card h-100 shadow-sm"><div class="card-body">
+                <h2 class="h5" th:text="#{ui.082}">Instalaciones</h2><p th:text="#{ui.128}">Programá instalaciones y consultá su avance.</p>
+                <a th:href="@{/instalaciones}" class="btn btn-primary" th:text="#{ui.006}">Abrir instalaciones</a>
+            </div></section></div>
+            <div class="col-md-6" th:if="${mostrarReportes}"><section class="card h-100 shadow-sm"><div class="card-body">
+                <h2 class="h5" th:text="#{ui.138}">Reportes</h2><p th:text="#{ui.037}">Consultá ventas, abonos y cuentas por cobrar.</p>
+                <a th:href="@{/reportes}" class="btn btn-primary" th:text="#{ui.009}">Abrir reportes</a>
+            </div></section></div>
             <div class="col-md-6" th:if="${mostrarCompras}">
                 <section class="card h-100 shadow-sm"><div class="card-body">
-                    <h2 class="h5">Proveedores</h2>
-                    <p>Registrá y actualizá los datos de proveedores.</p>
-                    <a th:href="@{/proveedores}" class="btn btn-primary">Abrir proveedores</a>
+                    <h2 class="h5" th:text="#{ui.130}">Proveedores</h2>
+                    <p th:text="#{ui.137}">Registrá y actualizá los datos de proveedores.</p>
+                    <a th:href="@{/proveedores}" class="btn btn-primary" th:text="#{ui.008}">Abrir proveedores</a>
                 </div></section>
             </div>
             <div class="col-md-6" th:if="${mostrarCompras}">
                 <section class="card h-100 shadow-sm"><div class="card-body">
-                    <h2 class="h5">Compras</h2>
-                    <p>Registrá adquisiciones y sus entradas de materiales.</p>
-                    <a th:href="@{/compras}" class="btn btn-primary">Abrir compras</a>
+                    <h2 class="h5" th:text="#{ui.030}">Compras</h2>
+                    <p th:text="#{ui.135}">Registrá adquisiciones y sus entradas de materiales.</p>
+                    <a th:href="@{/compras}" class="btn btn-primary" th:text="#{ui.004}">Abrir compras</a>
                 </div></section>
             </div>
             <div class="col-md-6" th:if="${mostrarCompras}">
                 <section class="card h-100 shadow-sm"><div class="card-body">
-                    <h2 class="h5">Inventario</h2>
-                    <p>Consultá existencias y registrá movimientos.</p>
-                    <a th:href="@{/inventario}" class="btn btn-primary">Abrir inventario</a>
+                    <h2 class="h5" th:text="#{ui.084}">Inventario</h2>
+                    <p th:text="#{ui.035}">Consultá existencias y registrá movimientos.</p>
+                    <a th:href="@{/inventario}" class="btn btn-primary" th:text="#{ui.007}">Abrir inventario</a>
                 </div></section>
             </div>
             <div class="col-md-6" th:if="${mostrarComercial}">
                 <section class="card h-100 shadow-sm">
                     <div class="card-body">
-                        <h2 class="h5">Clientes</h2>
-                        <p>Consultá y actualizá los datos de clientes.</p>
-                        <a th:href="@{/clientes}" class="btn btn-primary">Abrir clientes</a>
+                        <h2 class="h5" th:text="#{ui.028}">Clientes</h2>
+                        <p th:text="#{ui.038}">Consultá y actualizá los datos de clientes.</p>
+                        <a th:href="@{/clientes}" class="btn btn-primary" th:text="#{ui.003}">Abrir clientes</a>
                     </div>
                 </section>
             </div>
@@ -61,9 +63,9 @@
             <div class="col-md-6" th:if="${mostrarComercial}">
                 <section class="card h-100 shadow-sm">
                     <div class="card-body">
-                        <h2 class="h5">Catálogo</h2>
-                        <p>Administrá los productos y servicios que vas a cotizar.</p>
-                        <a th:href="@{/productos}" class="btn btn-primary">Abrir catálogo</a>
+                        <h2 class="h5" th:text="#{ui.023}">Catálogo</h2>
+                        <p th:text="#{ui.015}">Administrá los productos y servicios que vas a cotizar.</p>
+                        <a th:href="@{/productos}" class="btn btn-primary" th:text="#{ui.002}">Abrir catálogo</a>
                     </div>
                 </section>
             </div>
@@ -71,9 +73,9 @@
             <div class="col-md-6" th:if="${mostrarComercial}">
                 <section class="card h-100 shadow-sm">
                     <div class="card-body">
-                        <h2 class="h5">Cotizaciones</h2>
-                        <p>Prepará propuestas y registrá su aprobación o rechazo.</p>
-                        <a th:href="@{/cotizaciones}" class="btn btn-primary">Abrir cotizaciones</a>
+                        <h2 class="h5" th:text="#{ui.044}">Cotizaciones</h2>
+                        <p th:text="#{ui.122}">Prepará propuestas y registrá su aprobación o rechazo.</p>
+                        <a th:href="@{/cotizaciones}" class="btn btn-primary" th:text="#{ui.005}">Abrir cotizaciones</a>
                     </div>
                 </section>
             </div>
@@ -81,9 +83,9 @@
             <div class="col-md-6" th:if="${mostrarVentas}">
                 <section class="card h-100 shadow-sm">
                     <div class="card-body">
-                        <h2 class="h5">Ventas</h2>
-                        <p>Consultá las ventas y su estado de pago.</p>
-                        <a th:href="@{/ventas}" class="btn btn-primary">Abrir ventas</a>
+                        <h2 class="h5" th:text="#{ui.181}">Ventas</h2>
+                        <p th:text="#{ui.036}">Consultá las ventas y su estado de pago.</p>
+                        <a th:href="@{/ventas}" class="btn btn-primary" th:text="#{ui.011}">Abrir ventas</a>
                     </div>
                 </section>
             </div>
@@ -91,9 +93,9 @@
             <div class="col-md-6" th:if="${mostrarOrdenes}">
                 <section class="card h-100 shadow-sm">
                     <div class="card-body">
-                        <h2 class="h5">Órdenes de trabajo</h2>
-                        <p>Creá órdenes a partir de ventas registradas.</p>
-                        <a th:href="@{/ordenes}" class="btn btn-primary">Abrir órdenes</a>
+                        <h2 class="h5" th:text="#{ui.197}">Órdenes de trabajo</h2>
+                        <p th:text="#{ui.048}">Creá órdenes a partir de ventas registradas.</p>
+                        <a th:href="@{/ordenes}" class="btn btn-primary" th:text="#{ui.012}">Abrir órdenes</a>
                     </div>
                 </section>
             </div>
@@ -101,9 +103,9 @@
             <div class="col-md-6" th:if="${mostrarUsuarios}">
                 <section class="card h-100 shadow-sm">
                     <div class="card-body">
-                        <h2 class="h5">Usuarios</h2>
-                        <p>Creá cuentas y asigná roles de acceso.</p>
-                        <a th:href="@{/usuarios}" class="btn btn-primary">Abrir usuarios</a>
+                        <h2 class="h5" th:text="#{ui.179}">Usuarios</h2>
+                        <p th:text="#{ui.046}">Creá cuentas y asigná roles de acceso.</p>
+                        <a th:href="@{/usuarios}" class="btn btn-primary" th:text="#{ui.010}">Abrir usuarios</a>
                     </div>
                 </section>
             </div>

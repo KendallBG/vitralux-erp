@@ -45,6 +45,21 @@ public class OrdenTrabajo {
         this.estado = Estado.PENDIENTE;
     }
 
+    public void actualizarEstado(Estado nuevoEstado) {
+        if (nuevoEstado == null) {
+            throw new IllegalArgumentException("Seleccioná un estado válido.");
+        }
+        if (estado == nuevoEstado) {
+            return;
+        }
+        if ((estado == Estado.PENDIENTE && nuevoEstado == Estado.EN_PROCESO)
+                || (estado == Estado.EN_PROCESO && nuevoEstado == Estado.FINALIZADA)) {
+            estado = nuevoEstado;
+            return;
+        }
+        throw new IllegalArgumentException("La orden debe avanzar de Pendiente a En proceso y después a Finalizada.");
+    }
+
     public Long getId() {
         return id;
     }

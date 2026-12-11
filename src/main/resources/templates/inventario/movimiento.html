@@ -1,36 +1,35 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>VITRALUX ERP | Movimiento de inventario</title>
+    <title th:text="#{ui.288}">VITRALUX ERP | Movimiento de inventario</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
 </head>
 <body class="bg-light">
-    <header class="bg-primary"><div class="container py-3">
-        <a th:href="@{/}" class="text-white text-decoration-none fw-bold">VITRALUX ERP</a>
-    </div></header>
+    <header th:replace="~{fragments/navegacion :: barra}"></header>
     <main class="container py-4">
-        <a th:href="@{/}">Volver al panel</a>
-        <h1 class="my-3">Movimiento de inventario</h1>
-        <div th:if="${mensaje}" th:text="${mensaje}" class="alert alert-success" role="status"></div>
-        <div th:if="${error}" th:text="${error}" class="alert alert-danger" role="alert"></div>
+        <a th:href="@{/}" th:text="#{ui.190}">Volver al panel</a>
+        <h1 class="my-3" th:text="#{ui.095}">Movimiento de inventario</h1>
+        <div th:if="${mensaje}" th:text="${@textos.traducir(mensaje, #locale)}" class="alert alert-success" role="status"></div>
+        <div th:if="${error}" th:text="${@textos.traducir(error, #locale)}" class="alert alert-danger" role="alert"></div>
         <form th:action="@{/inventario/movimiento}" method="post" class="card card-body">
-            <div class="mb-3"><label for="materialId" class="form-label">Material</label>
+            <div class="mb-3"><label for="materialId" class="form-label" th:text="#{ui.089}">Material</label>
                 <select id="materialId" name="materialId" class="form-select" required>
-                    <option value="">Seleccioná un material</option>
+                    <option value="" th:text="#{ui.148}">Seleccioná un material</option>
                     <option th:each="material : ${materiales}" th:value="${material.id}" th:text="|${material.nombre} · ${material.existencia} ${material.unidad}|"></option>
                 </select></div>
-            <div class="mb-3"><label for="tipo" class="form-label">Tipo</label>
+            <div class="mb-3"><label for="tipo" class="form-label" th:text="#{ui.161}">Tipo</label>
                 <select id="tipo" name="tipo" class="form-select" required>
-                    <option value="ENTRADA">Entrada</option><option value="SALIDA">Salida</option>
+                    <option value="ENTRADA" th:text="#{ui.059}">Entrada</option><option value="SALIDA" th:text="#{ui.143}">Salida</option>
                 </select></div>
-            <div class="mb-3"><label for="cantidad" class="form-label">Cantidad</label>
+            <div class="mb-3"><label for="cantidad" class="form-label" th:text="#{ui.022}">Cantidad</label>
                 <input id="cantidad" name="cantidad" type="number" class="form-control" min="0.001" max="999999999999.999" step="0.001" required></div>
-            <div class="mb-3"><label for="motivo" class="form-label">Motivo</label>
+            <div class="mb-3"><label for="motivo" class="form-label" th:text="#{ui.094}">Motivo</label>
                 <input id="motivo" name="motivo" class="form-control" maxlength="255" required></div>
-            <div class="d-flex gap-2"><button class="btn btn-primary" th:disabled="${#lists.isEmpty(materiales)}">Guardar movimiento</button>
-                <a th:href="@{/inventario}" class="btn btn-outline-secondary">Cancelar</a></div>
+            <div class="d-flex gap-2"><button class="btn btn-primary" th:disabled="${#lists.isEmpty(materiales)}" th:text="#{ui.075}">Guardar movimiento</button>
+                <a th:href="@{/inventario}" class="btn btn-outline-secondary" th:text="#{ui.021}">Cancelar</a></div>
         </form>
     </main>
 </body>

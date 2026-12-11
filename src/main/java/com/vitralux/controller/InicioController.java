@@ -20,6 +20,8 @@ public class InicioController {
         model.addAttribute("mostrarOrdenes", administrador || produccion);
         model.addAttribute("mostrarUsuarios", administrador);
         model.addAttribute("mostrarCompras", administrador || compras);
+        model.addAttribute("mostrarInstalaciones", administrador || solicitud.isUserInRole("INSTALADOR"));
+        model.addAttribute("mostrarReportes", administrador);
 
         return "index";
     }

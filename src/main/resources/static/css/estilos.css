@@ -1,9 +1,54 @@
-/*
-Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
-Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to edit this template
-*/
-/* 
-    Created on : 5 nov 2026, 7:55:33 p. m.
-    Author     : kenjo
-*/
+:root {
+    --vitralux-blue: #173755;
+    --vitralux-accent: #155da2;
+}
+body {
+    color: #17324b;
+    background-color: #f0f5f9 !important;
+}
+.app-header {
+    background-color: var(--vitralux-blue);
+    box-shadow: 0 2px 8px #17375520;
+}
+.brand {
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+}
+.app-links .nav-link {
+    color: #e2effa;
+    padding: .45rem .7rem;
+    border-radius: .4rem;
+}
+.app-links .nav-link:hover,
+.app-links .nav-link:focus {
+    background-color: #29577d;
+    color: white;
+}
+h1 {
+    color: var(--vitralux-blue);
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    margin-top: .8rem;
+}
+.card {
+    border-color: #d5e0e9;
+    border-radius: .75rem;
+}
+.table th {
+    background-color: #e3edf5;
+    color: var(--vitralux-blue);
+}
+.table td, .table th {
+    padding: .85rem;
+}
+.btn-primary {
+    --bs-btn-bg: var(--vitralux-accent);
+    --bs-btn-border-color: var(--vitralux-accent);
+}
+main {
+    padding-bottom: 3rem !important;
+}
+td {
+    overflow-wrap: anywhere;
+}
 

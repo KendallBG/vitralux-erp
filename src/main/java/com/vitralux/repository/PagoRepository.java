@@ -7,4 +7,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface PagoRepository extends JpaRepository<Pago, Long> {
 
     List<Pago> findAllByVenta_IdOrderByIdAsc(Long ventaId);
+
+    @org.springframework.data.jpa.repository.Query(
+            "select p.venta.id, sum(p.monto) from Pago p group by p.venta.id")
+    List<Object[]> resumirPorVenta();
 }

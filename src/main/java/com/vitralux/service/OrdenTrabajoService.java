@@ -24,6 +24,17 @@ public class OrdenTrabajoService {
         return ordenRepository.findAllByOrderByIdDesc();
     }
 
+    public List<OrdenTrabajo> pendientes() {
+        return ordenRepository.findByEstadoNotOrderByIdDesc(OrdenTrabajo.Estado.FINALIZADA);
+    }
+
+    @Transactional
+    public void actualizar(Long id, OrdenTrabajo.Estado estado) {
+        OrdenTrabajo orden = ordenRepository.buscarParaActualizar(id)
+                .orElseThrow(() -> new IllegalArgumentException("Orden no encontrada."));
+        orden.actualizarEstado(estado);
+    }
+
     @Transactional
     public OrdenTrabajo crear(Long ventaId) {
         Venta venta = ventaRepository.findById(ventaId)

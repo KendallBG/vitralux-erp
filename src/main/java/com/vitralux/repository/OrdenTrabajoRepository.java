@@ -11,4 +11,12 @@ public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long
         "venta", "venta.cotizacion", "venta.cotizacion.cliente"
     })
     List<OrdenTrabajo> findAllByOrderByIdDesc();
+
+    @EntityGraph(attributePaths = {"venta", "venta.cotizacion", "venta.cotizacion.cliente"})
+    List<OrdenTrabajo> findByEstadoNotOrderByIdDesc(OrdenTrabajo.Estado estado);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select o from OrdenTrabajo o where o.id = :id")
+    java.util.Optional<OrdenTrabajo> buscarParaActualizar(
+            @org.springframework.data.repository.query.Param("id") Long id);
 }

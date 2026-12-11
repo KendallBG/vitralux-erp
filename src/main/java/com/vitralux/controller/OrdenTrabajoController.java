@@ -24,9 +24,23 @@ public class OrdenTrabajoController {
     }
 
     @GetMapping
-    public String listar(Model model) {
-        model.addAttribute("ordenes", ordenService.listar());
+    public String listar(@RequestParam(name = "pendientes", defaultValue = "false") boolean pendientes, Model model) {
+        model.addAttribute("ordenes", pendientes ? ordenService.pendientes() : ordenService.listar());
+        model.addAttribute("soloPendientes", pendientes);
         return "ordenes/lista";
+    }
+
+    @PostMapping("/{id}/estado")
+    public String actualizar(@org.springframework.web.bind.annotation.PathVariable("id") Long id,
+                             @RequestParam("estado") com.vitralux.domain.OrdenTrabajo.Estado estado,
+                             RedirectAttributes atributos) {
+        try {
+            ordenService.actualizar(id, estado);
+            atributos.addFlashAttribute("mensaje", "Estado de la orden actualizado.");
+        } catch (IllegalArgumentException ex) {
+            atributos.addFlashAttribute("error", ex.getMessage());
+        }
+        return "redirect:/ordenes";
     }
 
     @GetMapping("/nueva")
