@@ -4,8 +4,8 @@
 <div th:fragment="barra">
     <aside th:if="${autenticado}" class="app-sidebar">
         <a th:href="@{/}" class="sidebar-brand" aria-label="VITRALUX ERP">
-            <span class="brand-symbol"><img th:src="@{/img/vitralux-simbolo.png}" alt=""></span>
-            <span class="brand-name">VITRALUX<span>ERP</span></span>
+            <img class="sidebar-logo" th:src="@{/img/vitralux-erp-horizontal.png}"
+                 alt="VITRALUX ERP" width="2172" height="724">
         </a>
         <details class="sidebar-menu" open>
             <summary th:text="#{layout.navigation}">Navegación</summary>

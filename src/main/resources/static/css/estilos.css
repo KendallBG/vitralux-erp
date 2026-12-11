@@ -30,31 +30,20 @@ a { color: var(--vitralux-accent); }
     scrollbar-color: #2c3f54 #080b10;
 }
 .sidebar-brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    display: block;
     color: #fff;
     text-decoration: none;
-    padding: 0 10px 26px;
+    padding: 0 2px 24px;
 }
-.brand-symbol {
+.sidebar-logo {
     display: block;
-    flex: 0 0 54px;
-    width: 54px;
-    height: 54px;
-    overflow: hidden;
-    background: #000;
-    border-radius: 12px;
+    width: 100%;
+    max-width: 216px;
+    height: auto;
+    object-fit: contain;
+    filter: grayscale(1) contrast(1.25);
+    mix-blend-mode: screen;
 }
-.brand-symbol img {
-    display: block;
-    width: 108px;
-    height: 108px;
-    max-width: none;
-    transform: translate(-28px, -28px);
-}
-.brand-name { font-size: 1.05rem; font-weight: 700; letter-spacing: .09em; }
-.brand-name > span { display: block; margin-top: 3px; font-size: .68rem; color: #8d9eb5; letter-spacing: .3em; }
 .sidebar-menu > summary {
     padding: 0 14px 12px;
     list-style: none;
@@ -176,8 +165,6 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 @media (max-width: 991px) {
     .app-sidebar { position: static; width: 100%; padding: 14px 20px; }
     .sidebar-brand { padding: 0 0 12px; gap: 10px; }
-    .brand-symbol { width: 44px; height: 44px; flex-basis: 44px; }
-    .brand-symbol img { width: 90px; height: 90px; transform: translate(-23px, -23px); }
     .sidebar-menu > summary { padding: 8px 0; }
     .sidebar-menu > summary::after { content: " +"; }
     .sidebar-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
