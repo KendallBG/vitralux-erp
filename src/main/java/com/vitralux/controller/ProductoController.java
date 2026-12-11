@@ -3,6 +3,7 @@ package com.vitralux.controller;
 import com.vitralux.domain.Producto;
 import com.vitralux.service.ProductoService;
 import java.math.BigDecimal;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -86,6 +87,21 @@ public class ProductoController {
         }
 
         atributos.addFlashAttribute("mensaje", "Registro del catálogo actualizado.");
+        return "redirect:/productos";
+    }
+
+    @PostMapping("/eliminar/{id}")
+    public String eliminar(@PathVariable("id") Long id,
+                           RedirectAttributes atributos) {
+        try {
+            if (!productoService.eliminar(id)) {
+                throw new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Registro del catálogo no encontrado");
+            }
+            atributos.addFlashAttribute("mensaje", "catalog.delete.success");
+        } catch (DataIntegrityViolationException ex) {
+            atributos.addFlashAttribute("error", "catalog.delete.linked");
+        }
         return "redirect:/productos";
     }
 

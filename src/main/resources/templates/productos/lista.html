@@ -19,6 +19,9 @@
         <div th:if="${mensaje}" th:text="${@textos.traducir(mensaje, #locale)}"
              class="alert alert-success" role="status"></div>
 
+        <div th:if="${error}" th:text="${@textos.traducir(error, #locale)}"
+             class="alert alert-danger" role="alert"></div>
+
         <a th:href="@{/productos/nuevo}" class="btn btn-primary mb-3" th:text="#{ui.110}">
             Nuevo registro
         </a>
@@ -43,10 +46,20 @@
                             <td th:text="${producto.descripcion}"></td>
                             <td th:text="|₡ ${producto.precio}|"></td>
                             <td>
-                                <a th:href="@{/productos/editar/{id}(id=${producto.id})}"
-                                   class="btn btn-sm btn-outline-primary" th:text="#{ui.055}">
-                                    Editar
-                                </a>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a th:href="@{/productos/editar/{id}(id=${producto.id})}"
+                                       class="btn btn-sm btn-outline-primary" th:text="#{ui.055}">
+                                        Editar
+                                    </a>
+                                    <form th:if="${esAdministrador}"
+                                          th:action="@{/productos/eliminar/{id}(id=${producto.id})}"
+                                          method="post"
+                                          th:attr="data-confirm=#{catalog.delete.confirm}"
+                                          onsubmit="return window.confirm(this.dataset.confirm);">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                th:text="#{ui.058}">Eliminar</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(productos)}">

@@ -233,7 +233,7 @@ Para una demostración externa, facilitar al docente las credenciales de la base
 | Historias | Funcionalidad implementada |
 | --- | --- |
 | HU-01 a HU-03 | Clientes, edición, consulta y eliminación con restricciones de integridad y rol |
-| HU-04 y HU-05 | Productos y servicios |
+| HU-04 y HU-05 | Productos y servicios: registro, edición y eliminación por el administrador con confirmación; se conservan los registros asociados a cotizaciones o ventas |
 | HU-06 a HU-08 | Cotizaciones y estados |
 | HU-09 y HU-10 | Ventas desde cotizaciones aprobadas |
 | HU-11 y HU-12 | Abonos y saldos |
@@ -245,7 +245,7 @@ Para una demostración externa, facilitar al docente las credenciales de la base
 
 La suite de pruebas incluye los flujos de compras y concurrencia de inventario,
 las transiciones de órdenes, el aislamiento entre instaladores, los reportes,
-el cambio persistente de idioma, la descarga PDF y la integridad de clientes.
+el cambio persistente de idioma, la descarga PDF y la integridad de clientes y catálogo. La eliminación del catálogo se valida con productos y servicios libres, registros asociados, permisos y protección CSRF.
 
 ## Evidencias de entrega pendientes
 

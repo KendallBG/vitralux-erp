@@ -218,6 +218,67 @@ class EntregaFinalTests {
         assertTrue(new String(respuesta.body(), 0, 5, StandardCharsets.US_ASCII).startsWith("%PDF"));
     }
 
+    private Producto productoLibre(String tipo) {
+        Producto producto = new Producto();
+        producto.setNombre("Registro para eliminar " + UUID.randomUUID());
+        producto.setDescripcion("Registro de prueba del catálogo");
+        producto.setPrecio(new BigDecimal("125.00"));
+        producto.setTipo(tipo);
+        return productos.saveAndFlush(producto);
+    }
+
+    @Test
+    void eliminaCatalogoLibreYConservaCotizacionesYVentas() throws Exception {
+        HttpClient administrador = ingresar(usuario(Rol.ADMINISTRADOR));
+        for (String tipo : List.of("PRODUCTO", "SERVICIO")) {
+            Producto libre = productoLibre(tipo);
+            String ruta = "/productos/eliminar/" + libre.getId();
+            String catalogo = get(administrador, "/productos").body();
+            assertTrue(catalogo.contains(ruta));
+            assertTrue(catalogo.contains("data-confirm="));
+            HttpResponse<String> respuesta = post(administrador, ruta, "");
+            assertEquals(302, respuesta.statusCode());
+            assertTrue(respuesta.headers().firstValue("location").orElse("").endsWith("/productos"));
+            assertFalse(productos.existsById(libre.getId()));
+            String listado = get(administrador, "/productos").body();
+            assertTrue(listado.contains("Registro eliminado del catálogo."));
+            assertFalse(listado.contains(libre.getNombre()));
+        }
+        Producto asociado = productoLibre("PRODUCTO");
+        Venta referencia = venta();
+        Long clienteId = ventas.buscar(referencia.getId()).orElseThrow().getCliente().getId();
+        Cotizacion cotizacion = cotizaciones.crear(clienteId, List.of(asociado.getId()), List.of(2));
+        String rutaAsociado = "/productos/eliminar/" + asociado.getId();
+        assertEquals(302, post(administrador, rutaAsociado, "").statusCode());
+        assertTrue(productos.existsById(asociado.getId()));
+        assertTrue(get(administrador, "/productos").body().contains("asociado a cotizaciones o ventas"));
+        assertEquals(0, new BigDecimal("250.00").compareTo(
+                cotizaciones.buscar(cotizacion.getId()).orElseThrow().getTotal()));
+        cotizaciones.resolver(cotizacion.getId(), Cotizacion.Estado.APROBADA);
+        Venta venta = ventas.generar(cotizacion.getId());
+        get(administrador, "/productos?lang=en");
+        assertEquals(302, post(administrador, rutaAsociado, "").statusCode());
+        assertTrue(get(administrador, "/productos").body().contains("linked to quotations or sales"));
+        assertTrue(productos.existsById(asociado.getId()));
+        assertTrue(ventas.buscar(venta.getId()).isPresent());
+        assertEquals(200, get(administrador, "/cotizaciones/" + cotizacion.getId()).statusCode());
+    }
+
+    @Test
+    void eliminacionCatalogoExigeAdministradorPostYCsrf() throws Exception {
+        Producto producto = productoLibre("PRODUCTO");
+        String ruta = "/productos/eliminar/" + producto.getId();
+        HttpClient administrador = ingresar(usuario(Rol.ADMINISTRADOR));
+        assertEquals(405, get(administrador, ruta).statusCode());
+        assertEquals(403, enviar(administrador, ruta, "").statusCode());
+        HttpClient vendedor = ingresar(usuario(Rol.VENDEDOR));
+        assertFalse(get(vendedor, "/productos").body().contains(ruta));
+        assertEquals(403, post(vendedor, ruta, "").statusCode());
+        assertEquals(403, post(ingresar(usuario(Rol.COMPRAS)), ruta, "").statusCode());
+        assertTrue(productos.existsById(producto.getId()));
+        assertEquals(404, post(administrador, "/productos/eliminar/" + Long.MAX_VALUE, "").statusCode());
+    }
+
     @Test
     void eliminaClienteLibreYProtegeClienteConCotizacion() throws Exception {
         Venta venta = venta();

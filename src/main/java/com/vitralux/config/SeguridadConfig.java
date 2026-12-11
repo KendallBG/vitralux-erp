@@ -30,6 +30,7 @@ public class SeguridadConfig {
                     .hasAnyRole("ADMINISTRADOR", "INSTALADOR")
                 .requestMatchers("/usuarios", "/usuarios/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/clientes/eliminar/**").hasRole("ADMINISTRADOR")
+                .requestMatchers("/productos/eliminar/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/ventas/*/pagos/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/proveedores", "/proveedores/**",
                                  "/compras", "/compras/**",

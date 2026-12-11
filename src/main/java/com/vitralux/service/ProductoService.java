@@ -29,6 +29,17 @@ public class ProductoService {
     }
 
     @Transactional
+    public boolean eliminar(Long id) {
+        Optional<Producto> encontrado = productoRepository.findById(id);
+        if (encontrado.isEmpty()) {
+            return false;
+        }
+        productoRepository.delete(encontrado.get());
+        productoRepository.flush();
+        return true;
+    }
+
+    @Transactional
     public boolean actualizar(Long id, Producto datos) {
         Optional<Producto> encontrado = productoRepository.findById(id);
 
