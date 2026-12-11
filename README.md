@@ -1,7 +1,7 @@
 # VITRALUX ERP
 
 Aplicación web para gestionar clientes, catálogo, cotizaciones, ventas, pagos,
-órdenes de trabajo, proveedores, compras y materiales de una empresa de vidrio y aluminio.
+órdenes de trabajo, proveedores, compras, materiales, instalaciones y reportes de una empresa de vidrio y aluminio.
 
 ## Tecnologías y estructura
 
@@ -74,7 +74,7 @@ Spring Data JPA, Hibernate, MySQL, Spring Security, Thymeleaf y Bootstrap.
 | Vendedor | Clientes, catálogo, cotizaciones y ventas. La eliminación de clientes y el registro de abonos están restringidos al administrador |
 | Encargado de compras | Proveedores, compras, materiales e historial de movimientos |
 | Encargado de producción | Órdenes de trabajo y consulta de ventas |
-| Instalador | Acceso al panel. El módulo de instalaciones sigue pendiente |
+| Instalador | Consulta de instalaciones asignadas y actualización de su estado |
 
 Las restricciones se aplican en el servidor y el panel muestra los módulos autorizados.
 Para probar diferentes perfiles, crear cuentas desde Usuarios con la cuenta administradora.
@@ -127,7 +127,7 @@ las salidas simultáneas, la navegación de los módulos, los permisos por rol
 y el envío HTTP del formulario con protección CSRF.
 Los resultados se escriben en target/surefire-reports.
 
-La última ejecución en NetBeans usó JDK 23.0.2 y terminó con seis pruebas aprobadas.
+La suite actual incluye doce pruebas de integración y de carga del contexto.
 La verificación de estos nuevos módulos sobre MySQL y el arranque con JDK 21
 quedan pendientes de la demostración local.
 
@@ -145,13 +145,114 @@ Los bloques previos implementan HU-01 a HU-12, HU-18 y HU-25.
 La finalización de HU-03 requiere demostrar la restricción de eliminación con
 registros asociados y los permisos del administrador.
 
-## Trabajo pendiente para la entrega final
+## Órdenes, instalaciones y reportes
 
-- Actualización y consulta de avance de órdenes, instalaciones y reportes.
-- Internacionalización funcional.
-- Funcionalidad investigada y su documentación.
-- Validación final del backlog y de los permisos en las vistas anteriores.
-- Evidencia del cliente o análisis de mercado.
+- Crear órdenes desde ventas en Órdenes de trabajo.
+- Avanzar cada orden de Pendiente a En proceso y después a Finalizada.
+- Usar Ver pendientes para consultar las órdenes que requieren trabajo.
+- Como administrador, programar una instalación seleccionando una orden,
+  una cuenta con rol Instalador y una fecha de hoy o posterior.
+- Cada instalador consulta y actualiza únicamente sus propias asignaciones.
+  Los estados avanzan de Programada a En proceso y después a Finalizada.
+- Como administrador, consultar Reportes por rango de fechas.
+  El filtro Solo saldos pendientes muestra las ventas con saldo positivo en ese período.
+- Los abonos y el saldo se calculan a partir de los pagos persistidos.
+  El campo Estado de la venta representa el estado de pago.
+
+## Español e inglés
+
+El selector ES / EN está en la barra superior y funciona también en el inicio de sesión.
+La selección se conserva en la sesión al cambiar de pantalla.
+Los archivos messages.properties y messages_en.properties contienen los textos.
+Los datos registrados por el usuario conservan su contenido original.
+
+La barra superior responsive concentra los módulos permitidos para cada rol.
+La paleta azul, blanco y gris mantiene la propuesta del prototipo.
+La navegación superior compartida mejora el acceso desde pantallas pequeñas.
+
+## Cotizaciones en PDF e investigación adicional
+
+En el detalle de una cotización, Descargar PDF genera un documento con cliente,
+fecha, estado, conceptos, cantidades, precios y total. El documento usa el idioma
+activo de la sesión y expresa sus importes en CRC.
+
+Se incorporó OpenPDF 3.0.0 como funcionalidad de investigación adicional.
+El servidor construye el PDF con los precios guardados al cotizar.
+La generación usa tablas con cabecera repetida y distribución automática entre páginas.
+La rama 3.0 de OpenPDF admite Java 21.
+
+Referencias técnicas de la implementación
+
+- [Proyecto y compatibilidad de OpenPDF](https://github.com/LibrePDF/OpenPDF)
+- [Internacionalización en Spring MVC](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-servlet/localeresolver.html)
+
+## Cuentas opcionales para la demostración
+
+Para crear una cuenta por cada rol en la base local, activar el perfil demo.
+Primero definir VITRALUX_DB_USER y VITRALUX_DB_PASSWORD como se indica arriba.
+Después ejecutar lo siguiente en PowerShell.
+
+```powershell
+$env:VITRALUX_DEMO_PASSWORD = [System.Net.NetworkCredential]::new(
+    '',
+    (Read-Host 'Contraseña para las nuevas cuentas demo' -AsSecureString)
+).Password
+.\\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
+```
+
+| Correo | Rol |
+| --- | --- |
+| demo.administrador@vitralux.local | Administrador |
+| demo.vendedor@vitralux.local | Vendedor |
+| demo.compras@vitralux.local | Encargado de compras |
+| demo.produccion@vitralux.local | Encargado de producción |
+| demo.instalador@vitralux.local | Instalador |
+
+Las cuentas nuevas usan la contraseña definida en VITRALUX_DEMO_PASSWORD.
+Las cuentas demo que ya existen conservan su contraseña.
+El perfil normal permite crear las cuentas desde Usuarios.
+Para una demostración externa, facilitar al docente las credenciales de la base de prueba.
+
+## Recorrido de defensa funcional
+
+1. Ingresar como administrador y mostrar clientes y catálogo.
+2. Crear una cotización, descargarla en PDF, aprobarla y generar su venta.
+3. Registrar un abono y comprobar el saldo de la venta.
+4. Crear una orden desde la venta y actualizar su avance.
+5. Programar una instalación, ingresar como instalador y actualizar su asignación.
+6. Demostrar proveedores, compras y el cambio de existencias en inventario.
+7. Consultar los reportes, filtrar ventas pendientes y contrastar sus montos con MySQL.
+8. Cambiar a inglés y navegar por formularios, listados y reportes.
+9. Demostrar que cada rol tiene menús y acciones restringidos.
+
+## Estado del backlog
+
+| Historias | Funcionalidad implementada |
+| --- | --- |
+| HU-01 a HU-03 | Clientes, edición, consulta y eliminación con restricciones de integridad y rol |
+| HU-04 y HU-05 | Productos y servicios |
+| HU-06 a HU-08 | Cotizaciones y estados |
+| HU-09 y HU-10 | Ventas desde cotizaciones aprobadas |
+| HU-11 y HU-12 | Abonos y saldos |
+| HU-13 a HU-17 | Proveedores, compras y movimientos de inventario |
+| HU-18 a HU-20 | Órdenes, avance y consulta de pendientes |
+| HU-21 y HU-22 | Programación y actualización de instalaciones |
+| HU-23 y HU-24 | Reportes de ventas y saldos pendientes por período |
+| HU-25 | Usuarios y restricciones por rol |
+
+La suite de pruebas incluye los flujos de compras y concurrencia de inventario,
+las transiciones de órdenes, el aislamiento entre instaladores, los reportes,
+el cambio persistente de idioma, la descarga PDF y la integridad de clientes.
+
+## Evidencias de entrega pendientes
+
 - Artículo IEEE y presentación de defensa.
-- Revisión y publicación de las ramas y pull requests que correspondan al trabajo realizado.
+- Evidencia del cliente o análisis de mercado.
+- Publicación y revisión de los commits mediante el flujo de GitHub.
+- Confirmación del arranque con JDK 21 y recorrido de los módulos nuevos con MySQL.
+
+La compilación y las pruebas de este bloque se ejecutaron en NetBeans con JDK 23.0.2,
+compilando para Java 21 y utilizando una base H2 aislada.
+Los módulos previos de compras e inventario también fueron verificados manualmente
+por el desarrollador con MySQL.
 
