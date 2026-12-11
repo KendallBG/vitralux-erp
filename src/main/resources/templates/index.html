@@ -81,7 +81,7 @@
                 <div class="table-responsive"><table class="table align-middle mb-0">
                     <thead><tr><th th:text="#{ui.065}">Fecha</th><th th:text="#{ui.027}">Cliente</th><th th:text="#{ui.083}">Instalador</th><th th:text="#{ui.061}">Estado</th></tr></thead>
                     <tbody><tr th:each="instalacion : ${panel.instalaciones}">
-                        <td><a th:href="@{/instalaciones}" th:text="${instalacion.fecha}"></a></td><td th:text="${instalacion.orden.venta.cliente.nombre}"></td>
+                        <td><a th:href="@{/instalaciones/{id}(id=${instalacion.id})}" th:text="${instalacion.fecha}"></a></td><td th:text="${instalacion.orden.venta.cliente.nombre}"></td>
                         <td th:text="${instalacion.instalador.nombre}"></td><td><span class="status-pill" th:text="${@textos.traducir(instalacion.estado, #locale)}"></span></td>
                     </tr><tr th:if="${#lists.isEmpty(panel.instalaciones)}"><td colspan="4" class="empty-state" th:text="#{panel.schedule.empty}">La agenda está al día.</td></tr></tbody>
                 </table></div>

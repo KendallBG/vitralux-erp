@@ -200,3 +200,8 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px soli
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
+
+.installation-note { white-space: pre-line; overflow-wrap: anywhere; }
+.installation-history summary { cursor: pointer; }
+.installation-history dt { font-size: .8rem; margin-top: .75rem; }
+.installation-history dd { font-size: .85rem; color: var(--vitralux-muted); }

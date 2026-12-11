@@ -159,6 +159,89 @@ class EntregaFinalTests {
                 "estado=EN_PROCESO").statusCode());
     }
 
+    private Instalacion instalacionPrueba(Usuario asignado) {
+        OrdenTrabajo orden = ordenes.crear(venta().getId());
+        instalaciones.programar(orden.getId(), asignado.getId(), LocalDate.now(),
+                "Coordinar acceso con el cliente", "programador@ejemplo.com");
+        return instalaciones.listar(asignado.getCorreo(), false).getFirst();
+    }
+
+    @Test
+    void seguimientoConservaPendientesIncidenciasYGarantiasEnElHistorial() {
+        Usuario asignado = usuario(Rol.INSTALADOR);
+        Instalacion instalacion = instalacionPrueba(asignado);
+        Long id = instalacion.getId();
+        instalaciones.actualizar(id, Instalacion.Estado.PENDIENTE, "Se instalaron dos ventanas",
+                "Falta el sello de una ventana", "Se encontró un vidrio rayado", "",
+                asignado.getCorreo(), false);
+        assertThrows(IllegalArgumentException.class, () -> instalaciones.actualizar(id,
+                Instalacion.Estado.FINALIZADA, "Intento de cierre", "Falta el sello", "", "",
+                asignado.getCorreo(), false));
+        var pendiente = instalaciones.consultar(id, asignado.getCorreo(), false);
+        assertEquals(Instalacion.Estado.PENDIENTE, pendiente.instalacion().getEstado());
+        assertEquals(2, pendiente.historial().size());
+        assertEquals("Falta el sello de una ventana", pendiente.instalacion().getPendientes());
+        instalaciones.actualizar(id, Instalacion.Estado.FINALIZADA, "Sellado y vidrio repuesto",
+                "", "Vidrio reemplazado", "", asignado.getCorreo(), false);
+        instalaciones.actualizar(id, Instalacion.Estado.GARANTIA, "Cliente reporta filtración",
+                "Revisar sellado", "Filtración luego de lluvia", "Visita para corregir sellado",
+                asignado.getCorreo(), false);
+        assertTrue(panel.consultar(Rol.INSTALADOR, asignado.getCorreo()).instalaciones().stream()
+                .anyMatch(i -> i.getId().equals(id)));
+        instalaciones.actualizar(id, Instalacion.Estado.FINALIZADA, "Garantía atendida, sellado corregido",
+                "", "Prueba de agua satisfactoria", "Garantía atendida",
+                asignado.getCorreo(), false);
+        var ficha = instalaciones.consultar(id, "admin@ejemplo.com", true);
+        assertEquals(Instalacion.Estado.FINALIZADA, ficha.instalacion().getEstado());
+        assertEquals(5, ficha.historial().size());
+        assertTrue(ficha.historial().stream().anyMatch(h ->
+                "Falta el sello de una ventana".equals(h.getPendientes())));
+        assertTrue(ficha.historial().stream().anyMatch(h -> h.getEstado() == Instalacion.Estado.GARANTIA));
+        assertEquals(asignado.getCorreo(), ficha.historial().getFirst().getResponsable());
+        assertNotNull(ficha.historial().getFirst().getRegistradoEn());
+    }
+
+    @Test
+    void detalleInstalacionValidaCamposPermisosYContenidoSeguro() throws Exception {
+        Usuario asignado = usuario(Rol.INSTALADOR);
+        Instalacion instalacion = instalacionPrueba(asignado);
+        String ruta = "/instalaciones/" + instalacion.getId();
+        HttpClient cliente = ingresar(asignado);
+        String detalle = get(cliente, ruta).body();
+        assertTrue(detalle.contains("Coordinar acceso con el cliente"));
+        assertTrue(detalle.contains("Cliente de prueba"));
+        assertTrue(detalle.contains("Ventana de aluminio"));
+        assertTrue(detalle.contains("class=\"back-panel\""));
+        for (String estado : List.of("PROGRAMADA", "EN_PROCESO", "PENDIENTE", "FINALIZADA", "GARANTIA")) {
+            assertTrue(detalle.contains("value=\"" + estado + "\""));
+        }
+        String malicioso = "<script>alert('prueba')</script>";
+        String notas = URLEncoder.encode(malicioso, StandardCharsets.UTF_8);
+        var invalida = post(cliente, ruta + "/seguimiento", "estado=PENDIENTE&observaciones=" + notas);
+        assertEquals(200, invalida.statusCode());
+        assertTrue(invalida.body().contains("Describí los trabajos que faltan"));
+        assertTrue(invalida.body().contains("&lt;script&gt;"));
+        assertFalse(invalida.body().contains(malicioso));
+        assertEquals(1, instalaciones.consultar(instalacion.getId(), asignado.getCorreo(), false).historial().size());
+        assertEquals(403, enviar(cliente, ruta + "/seguimiento", "estado=EN_PROCESO").statusCode());
+        assertEquals(302, post(cliente, ruta + "/seguimiento",
+                "estado=PENDIENTE&pendientes=Reponer+sello&incidencias=Vidrio+rayado&observaciones=" + notas).statusCode());
+        assertTrue(get(cliente, ruta).body().contains("Reponer sello"));
+        HttpClient otro = ingresar(usuario(Rol.INSTALADOR));
+        assertEquals(403, get(otro, ruta).statusCode());
+        assertEquals(403, post(otro, ruta + "/seguimiento", "estado=FINALIZADA").statusCode());
+        assertEquals(403, get(ingresar(usuario(Rol.VENDEDOR)), ruta).statusCode());
+        HttpClient admin = ingresar(usuario(Rol.ADMINISTRADOR));
+        assertEquals(200, get(admin, ruta + "?lang=en").statusCode());
+        assertTrue(get(admin, ruta).body().contains("Follow-up history"));
+        assertEquals(404, get(admin, "/instalaciones/" + Long.MAX_VALUE).statusCode());
+        assertThrows(IllegalArgumentException.class, () -> instalaciones.actualizar(instalacion.getId(),
+                Instalacion.Estado.GARANTIA, "", "", "", "", asignado.getCorreo(), false));
+        assertThrows(IllegalArgumentException.class, () -> instalaciones.actualizar(instalacion.getId(),
+                Instalacion.Estado.EN_PROCESO, "x".repeat(4001), "", "", "", asignado.getCorreo(), false));
+    }
+
+
     @Test
     void reportesCalculanAbonosSaldosYFiltranElPeriodo() {
         Venta venta = venta();

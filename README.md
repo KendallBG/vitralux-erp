@@ -239,7 +239,7 @@ Para una demostración externa, facilitar al docente las credenciales de la base
 | HU-11 y HU-12 | Abonos y saldos |
 | HU-13 a HU-17 | Proveedores, compras y movimientos de inventario |
 | HU-18 a HU-20 | Órdenes, avance y consulta de pendientes |
-| HU-21 y HU-22 | Programación y actualización de instalaciones |
+| HU-21 y HU-22 | Instalaciones con estados seleccionables, observaciones, pendientes, incidencias, garantías y seguimiento con fecha y responsable |
 | HU-23 y HU-24 | Reportes de ventas y saldos pendientes por período |
 | HU-25 | Usuarios y restricciones por rol |
 
@@ -259,3 +259,9 @@ compilando para Java 21 y utilizando una base H2 aislada.
 Los módulos previos de compras e inventario también fueron verificados manualmente
 por el desarrollador con MySQL.
 
+
+## Seguimiento de instalaciones
+
+En Instalaciones, Ver detalles muestra el cliente, contacto, dirección, orden y trabajos incluidos. El administrador y el instalador asignado pueden seleccionar Programada, En proceso, Pendiente, Finalizada o Garantía y registrar notas. Pendiente exige describir el trabajo restante; Garantía exige explicar la atención requerida. Para finalizar deben resolverse y limpiarse los pendientes. Cada guardado conserva una copia de las notas y el estado con fecha y cuenta responsable. Una instalación finalizada puede reabrirse como garantía. Las instalaciones anteriores conservan sus datos; su historial comienza con los nuevos registros.
+
+Hibernate/JPA agrega los campos de seguimiento y la tabla seguimientos_instalacion al iniciar con ddl-auto=update. Se recomienda respaldar la base antes de actualizar una instalación en uso.

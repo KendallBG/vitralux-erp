@@ -27,6 +27,8 @@
             </select>
             <label for="fecha" class="form-label" th:text="#{ui.065}">Fecha</label>
             <input id="fecha" name="fecha" type="date" th:min="${hoy}" th:value="${hoy}" class="form-control mb-3" required>
+            <label for="observaciones" class="form-label" th:text="#{installation.notes}"></label>
+            <textarea id="observaciones" name="observaciones" rows="4" maxlength="4000" class="form-control mb-3" th:text="${observaciones}"></textarea>
             <div th:if="${#lists.isEmpty(ordenes) or #lists.isEmpty(instaladores)}" class="alert alert-warning" th:text="#{ui.047}">Creá una orden y una cuenta con rol Instalador para poder programar.</div>
             <div class="d-flex gap-2">
                 <button class="btn btn-primary" th:disabled="${#lists.isEmpty(ordenes) or #lists.isEmpty(instaladores)}" th:text="#{ui.073}">Guardar instalación</button>

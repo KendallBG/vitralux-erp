@@ -10,22 +10,22 @@
 <body class="bg-light" th:classappend="${autenticado ? 'workspace' : 'guest'}">
     <header th:replace="~{fragments/navegacion :: barra}"></header>
     <main class="container py-4">
-
         <h1 class="my-3" th:text="#{ui.082}">Instalaciones</h1>
+        <p class="text-secondary" th:text="#{installation.list.help}"></p>
         <div th:if="${mensaje}" th:text="${@textos.traducir(mensaje, #locale)}" class="alert alert-success" role="status"></div>
         <div th:if="${error}" th:text="${@textos.traducir(error, #locale)}" class="alert alert-danger" role="alert"></div>
         <a th:if="${esAdministrador}" th:href="@{/instalaciones/nueva}" class="btn btn-primary mb-3" th:text="#{ui.127}">Programar instalación</a>
         <div class="card table-responsive"><table class="table table-striped align-middle mb-0">
-            <thead><tr><th th:text="#{ui.065}">Fecha</th><th th:text="#{ui.114}">Orden</th><th th:text="#{ui.027}">Cliente</th><th th:text="#{ui.083}">Instalador</th><th th:text="#{ui.061}">Estado</th><th th:text="#{ui.013}">Acciones</th></tr></thead>
+            <thead><tr><th th:text="#{installation.reference}"></th><th th:text="#{ui.065}">Fecha</th><th th:text="#{ui.114}">Orden</th><th th:text="#{ui.027}">Cliente</th><th th:text="#{ui.083}">Instalador</th><th th:text="#{ui.061}">Estado</th><th th:text="#{ui.013}">Acciones</th></tr></thead>
             <tbody><tr th:each="instalacion : ${instalaciones}">
+                <td th:text="|#${instalacion.id}|"></td>
                 <td th:text="${instalacion.fecha}"></td><td th:text="|OT-${instalacion.orden.id}|"></td>
                 <td th:text="${instalacion.orden.venta.cliente.nombre}"></td><td th:text="${instalacion.instalador.nombre}"></td>
-                <td th:text="${@textos.traducir((instalacion.estado), #locale)}"></td>
-                <td><form th:if="${instalacion.estado.name() != 'FINALIZADA'}" th:action="@{/instalaciones/{id}/estado(id=${instalacion.id})}" method="post">
-                    <input type="hidden" name="estado" th:value="${instalacion.estado.name() == 'PROGRAMADA' ? 'EN_PROCESO' : 'FINALIZADA'}">
-                    <button class="btn btn-sm btn-outline-primary" th:text="${@textos.traducir((instalacion.estado.name() == 'PROGRAMADA' ? 'Iniciar instalación' : 'Finalizar instalación'), #locale)}"></button>
-                </form></td>
-            </tr><tr th:if="${#lists.isEmpty(instalaciones)}"><td colspan="6" class="text-center py-4" th:text="#{ui.166}">Todavía no hay instalaciones asignadas.</td></tr></tbody>
+                <td><span class="status-pill" th:text="${@textos.traducir(instalacion.estado, #locale)}"></span>
+                    <small class="d-block text-secondary mt-1" th:if="${!#strings.isEmpty(instalacion.pendientes)}" th:text="#{installation.has.pending}"></small>
+                </td>
+                <td><a th:href="@{/instalaciones/{id}(id=${instalacion.id})}" class="btn btn-sm btn-outline-primary" th:text="#{installation.view}"></a></td>
+            </tr><tr th:if="${#lists.isEmpty(instalaciones)}"><td colspan="7" class="text-center py-4" th:text="#{ui.166}">Todavía no hay instalaciones asignadas.</td></tr></tbody>
         </table></div>
     </main>
 </body>
