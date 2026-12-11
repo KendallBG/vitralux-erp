@@ -187,8 +187,8 @@ class ComprasInventarioTests {
     void vistasSeRenderizanYComprasRestringeRutasPorRol() throws Exception {
         HttpClient compras = ingresar(Rol.COMPRAS);
         String panel = get(compras, "/").body();
-        assertTrue(panel.contains("Abrir compras"));
-        assertFalse(panel.contains("Abrir usuarios"));
+        assertTrue(panel.contains("Compras recientes"));
+        assertFalse(panel.contains("href=\"/usuarios\""));
         for (String ruta : List.of("/proveedores", "/proveedores/nuevo", "/inventario",
                 "/inventario/nuevo", "/inventario/movimiento", "/compras", "/compras/nueva")) {
             HttpResponse<String> respuesta = get(compras, ruta);

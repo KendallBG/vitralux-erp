@@ -1,32 +1,86 @@
 <!DOCTYPE html>
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
-<header th:fragment="barra" class="app-header">
-    <nav class="container py-3" aria-label="VITRALUX ERP">
-        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <a th:href="@{/}" class="brand text-white text-decoration-none">VITRALUX ERP</a>
-            <div class="d-flex align-items-center gap-2">
-                <a th:href="@{''(lang='es')}" class="btn btn-sm btn-outline-light" lang="es" aria-label="Español">ES</a>
-                <a th:href="@{''(lang='en')}" class="btn btn-sm btn-outline-light" lang="en" aria-label="English">EN</a>
-                <form th:if="${autenticado}" th:action="@{/logout}" method="post">
-                    <button class="btn btn-sm btn-light" th:text="#{ui.025}">Cerrar sesión</button>
-                </form>
+<div th:fragment="barra">
+    <aside th:if="${autenticado}" class="app-sidebar">
+        <a th:href="@{/}" class="sidebar-brand" aria-label="VITRALUX ERP">
+            <span class="brand-symbol"><img th:src="@{/img/vitralux-simbolo.png}" alt=""></span>
+            <span class="brand-name">VITRALUX<span>ERP</span></span>
+        </a>
+        <details class="sidebar-menu" open>
+            <summary th:text="#{layout.navigation}">Navegación</summary>
+            <nav class="sidebar-links" th:aria-label="#{layout.navigation}">
+                <a th:href="@{/}" class="sidebar-link" th:classappend="${rutaActual == '/' ? 'active' : ''}">
+                    <span aria-hidden="true">⌂</span><span th:text="#{ui.117}">Panel principal</span>
+                </a>
+                <a th:if="${esAdministrador or esVendedor}" th:href="@{/clientes}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/clientes') ? 'active' : ''}">
+                    <span aria-hidden="true">◎</span><span th:text="#{ui.028}"></span>
+                </a>
+                <a th:if="${esAdministrador or esVendedor}" th:href="@{/productos}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/productos') ? 'active' : ''}">
+                    <span aria-hidden="true">▦</span><span th:text="#{ui.023}"></span>
+                </a>
+                <a th:if="${esAdministrador or esVendedor}" th:href="@{/cotizaciones}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/cotizaciones') ? 'active' : ''}">
+                    <span aria-hidden="true">▤</span><span th:text="#{ui.044}"></span>
+                </a>
+                <a th:if="${esAdministrador or esVendedor or esProduccion}" th:href="@{/ventas}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/ventas') ? 'active' : ''}">
+                    <span aria-hidden="true">↗</span><span th:text="#{ui.181}"></span>
+                </a>
+                <a th:if="${esAdministrador or esCompras}" th:href="@{/proveedores}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/proveedores') ? 'active' : ''}">
+                    <span aria-hidden="true">◇</span><span th:text="#{ui.130}"></span>
+                </a>
+                <a th:if="${esAdministrador or esCompras}" th:href="@{/compras}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/compras') ? 'active' : ''}">
+                    <span aria-hidden="true">↙</span><span th:text="#{ui.030}"></span>
+                </a>
+                <a th:if="${esAdministrador or esCompras}" th:href="@{/inventario}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/inventario') ? 'active' : ''}">
+                    <span aria-hidden="true">▥</span><span th:text="#{ui.084}"></span>
+                </a>
+                <a th:if="${esAdministrador or esProduccion}" th:href="@{/ordenes}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/ordenes') ? 'active' : ''}">
+                    <span aria-hidden="true">☷</span><span th:text="#{ui.197}"></span>
+                </a>
+                <a th:if="${esAdministrador or esInstalador}" th:href="@{/instalaciones}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/instalaciones') ? 'active' : ''}">
+                    <span aria-hidden="true">⌁</span><span th:text="#{ui.082}"></span>
+                </a>
+                <a th:if="${esAdministrador}" th:href="@{/reportes}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/reportes') ? 'active' : ''}">
+                    <span aria-hidden="true">▥</span><span th:text="#{ui.138}"></span>
+                </a>
+                <a th:if="${esAdministrador}" th:href="@{/usuarios}" class="sidebar-link"
+                   th:classappend="${rutaActual.startsWith('/usuarios') ? 'active' : ''}">
+                    <span aria-hidden="true">◉</span><span th:text="#{ui.179}"></span>
+                </a>
+            </nav>
+        </details>
+        <div class="sidebar-footer"><span class="brand-dot"></span><span th:text="#{layout.business}">Vidrio y aluminio</span></div>
+    </aside>
+    <header class="app-topbar" th:classappend="${!autenticado ? 'guest-topbar' : ''}">
+        <a th:if="${autenticado and rutaActual != '/'}" th:href="@{/}" class="back-panel">
+            <span aria-hidden="true">←</span><span th:text="#{layout.back}">Volver al panel</span>
+        </a>
+        <span th:if="${autenticado and rutaActual == '/'}" class="topbar-caption" th:text="#{panel.workspace}">Espacio de trabajo</span>
+        <a th:if="${!autenticado}" th:href="@{/login}" class="guest-brand">VITRALUX <span>ERP</span></a>
+        <div class="topbar-tools">
+            <div class="language-switch" th:aria-label="#{layout.language}">
+                <a th:href="@{''(lang='es')}" lang="es" th:classappend="${#locale.language == 'es' ? 'selected' : ''}">ES</a>
+                <a th:href="@{''(lang='en')}" lang="en" th:classappend="${#locale.language == 'en' ? 'selected' : ''}">EN</a>
             </div>
+            <div th:if="${autenticado}" class="account-summary">
+                <span class="account-avatar" aria-hidden="true">VL</span>
+                <div><strong th:text="${@textos.traducir(rolActual, #locale)}"></strong><small th:text="${usuarioActual}"></small></div>
+            </div>
+            <form th:if="${autenticado}" th:action="@{/logout}" method="post">
+                <button class="btn btn-sm btn-outline-secondary" th:text="#{ui.025}">Cerrar sesión</button>
+            </form>
         </div>
-        <div th:if="${autenticado}" class="nav flex-wrap app-links mt-3">
-            <a th:if="${esAdministrador or esVendedor}" th:href="@{/clientes}" class="nav-link" th:text="#{ui.028}">Clientes</a>
-            <a th:if="${esAdministrador or esVendedor}" th:href="@{/productos}" class="nav-link" th:text="#{ui.023}">Catálogo</a>
-            <a th:if="${esAdministrador or esVendedor}" th:href="@{/cotizaciones}" class="nav-link" th:text="#{ui.044}">Cotizaciones</a>
-            <a th:if="${esAdministrador or esVendedor or esProduccion}" th:href="@{/ventas}" class="nav-link" th:text="#{ui.181}">Ventas</a>
-            <a th:if="${esAdministrador or esCompras}" th:href="@{/proveedores}" class="nav-link" th:text="#{ui.130}">Proveedores</a>
-            <a th:if="${esAdministrador or esCompras}" th:href="@{/compras}" class="nav-link" th:text="#{ui.030}">Compras</a>
-            <a th:if="${esAdministrador or esCompras}" th:href="@{/inventario}" class="nav-link" th:text="#{ui.084}">Inventario</a>
-            <a th:if="${esAdministrador or esProduccion}" th:href="@{/ordenes}" class="nav-link" th:text="#{ui.197}">Órdenes de trabajo</a>
-            <a th:if="${esAdministrador or esInstalador}" th:href="@{/instalaciones}" class="nav-link" th:text="#{ui.082}">Instalaciones</a>
-            <a th:if="${esAdministrador}" th:href="@{/reportes}" class="nav-link" th:text="#{ui.138}">Reportes</a>
-            <a th:if="${esAdministrador}" th:href="@{/usuarios}" class="nav-link" th:text="#{ui.179}">Usuarios</a>
-        </div>
-    </nav>
-</header>
+    </header>
+</div>
 </body>
 </html>

@@ -12,6 +12,8 @@ public interface MaterialRepository extends JpaRepository<Material, Long> {
 
     List<Material> findAllByOrderByNombreAsc();
 
+    long countByExistenciaLessThanEqual(java.math.BigDecimal existencia);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select m from Material m where m.id = :id")
     Optional<Material> buscarParaActualizar(@org.springframework.data.repository.query.Param("id") Long id);

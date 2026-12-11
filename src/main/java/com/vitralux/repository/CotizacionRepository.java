@@ -15,6 +15,11 @@ public interface CotizacionRepository extends JpaRepository<Cotizacion, Long> {
     @EntityGraph(attributePaths = "cliente")
     List<Cotizacion> findAllByOrderByIdDesc();
 
+    long countByEstado(Cotizacion.Estado estado);
+
+    @EntityGraph(attributePaths = "cliente")
+    List<Cotizacion> findTop5ByOrderByIdDesc();
+
     @EntityGraph(attributePaths = {"cliente", "detalles"})
     Optional<Cotizacion> findOneById(Long id);
 

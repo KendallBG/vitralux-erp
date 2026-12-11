@@ -12,6 +12,11 @@ public interface OrdenTrabajoRepository extends JpaRepository<OrdenTrabajo, Long
     })
     List<OrdenTrabajo> findAllByOrderByIdDesc();
 
+    long countByEstadoNot(OrdenTrabajo.Estado estado);
+
+    @EntityGraph(attributePaths = {"venta", "venta.cotizacion", "venta.cotizacion.cliente"})
+    List<OrdenTrabajo> findTop5ByEstadoNotOrderByIdDesc(OrdenTrabajo.Estado estado);
+
     @EntityGraph(attributePaths = {"venta", "venta.cotizacion", "venta.cotizacion.cliente"})
     List<OrdenTrabajo> findByEstadoNotOrderByIdDesc(OrdenTrabajo.Estado estado);
 

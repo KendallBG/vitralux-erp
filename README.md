@@ -127,7 +127,7 @@ las salidas simultáneas, la navegación de los módulos, los permisos por rol
 y el envío HTTP del formulario con protección CSRF.
 Los resultados se escriben en target/surefire-reports.
 
-La suite actual incluye doce pruebas de integración y de carga del contexto.
+La suite actual incluye trece pruebas de integración y de carga del contexto.
 La verificación de estos nuevos módulos sobre MySQL y el arranque con JDK 21
 quedan pendientes de la demostración local.
 
@@ -166,9 +166,12 @@ La selección se conserva en la sesión al cambiar de pantalla.
 Los archivos messages.properties y messages_en.properties contienen los textos.
 Los datos registrados por el usuario conservan su contenido original.
 
-La barra superior responsive concentra los módulos permitidos para cada rol.
-La paleta azul, blanco y gris mantiene la propuesta del prototipo.
-La navegación superior compartida mejora el acceso desde pantallas pequeñas.
+La barra lateral concentra los módulos permitidos para cada rol.
+La cabecera compartida incluye Volver al panel en las pantallas internas.
+En pantallas pequeñas, la navegación se adapta y puede contraerse.
+Los logos oficiales de Vitralux se incluyen en el acceso y en la navegación.
+El panel presenta indicadores reales y registros recientes, según el rol de la cuenta.
+La paleta azul, blanco y gris y los componentes Bootstrap mantienen la propuesta del prototipo.
 
 ## Cotizaciones en PDF e investigación adicional
 

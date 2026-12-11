@@ -1,6 +1,8 @@
 package com.vitralux.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
+import com.vitralux.domain.Rol;
+import com.vitralux.service.PanelService;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -8,21 +10,17 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class InicioController {
 
+    private final PanelService panelService;
+
+    public InicioController(PanelService panelService) {
+        this.panelService = panelService;
+    }
+
     @GetMapping("/")
-    public String mostrarInicio(HttpServletRequest solicitud, Model model) {
-        boolean administrador = solicitud.isUserInRole("ADMINISTRADOR");
-        boolean vendedor = solicitud.isUserInRole("VENDEDOR");
-        boolean produccion = solicitud.isUserInRole("PRODUCCION");
-        boolean compras = solicitud.isUserInRole("COMPRAS");
-
-        model.addAttribute("mostrarComercial", administrador || vendedor);
-        model.addAttribute("mostrarVentas", administrador || vendedor || produccion);
-        model.addAttribute("mostrarOrdenes", administrador || produccion);
-        model.addAttribute("mostrarUsuarios", administrador);
-        model.addAttribute("mostrarCompras", administrador || compras);
-        model.addAttribute("mostrarInstalaciones", administrador || solicitud.isUserInRole("INSTALADOR"));
-        model.addAttribute("mostrarReportes", administrador);
-
+    public String mostrarInicio(Authentication autenticacion, Model model) {
+        String autoridad = autenticacion.getAuthorities().iterator().next().getAuthority();
+        Rol rol = Rol.valueOf(autoridad.substring("ROLE_".length()));
+        model.addAttribute("panel", panelService.consultar(rol, autenticacion.getName()));
         return "index";
     }
 }

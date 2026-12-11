@@ -40,6 +40,7 @@ class EntregaFinalTests {
     @Autowired private UsuarioRepository usuariosRepo;
     @Autowired private ReporteService reportes;
     @Autowired private CotizacionPdfService pdf;
+    @Autowired private PanelService panel;
     @LocalServerPort private int puerto;
 
     private Venta venta() {
@@ -113,6 +114,27 @@ class EntregaFinalTests {
     }
 
     @Test
+    void panelMuestraDatosRealesYLosLogosSonPublicos() throws Exception {
+        venta();
+        PanelService.Resumen administrador = panel.consultar(Rol.ADMINISTRADOR, "admin@ejemplo.com");
+        assertEquals(clientes.count(), administrador.indicadores().stream()
+                .filter(indicador -> indicador.clave().equals("panel.customers"))
+                .findFirst().orElseThrow().valor());
+        PanelService.Resumen compras = panel.consultar(Rol.COMPRAS, "compras@ejemplo.com");
+        assertTrue(compras.cotizaciones().isEmpty());
+        assertTrue(compras.indicadores().stream()
+                .noneMatch(indicador -> indicador.clave().equals("panel.customers")));
+        HttpClient anonimo = HttpClient.newHttpClient();
+        for (String ruta : List.of("/img/vitralux-logo.png", "/img/vitralux-simbolo.png")) {
+            HttpResponse<String> imagen = get(anonimo, ruta);
+            assertEquals(200, imagen.statusCode());
+            assertTrue(imagen.headers().firstValue("content-type").orElse("").contains("image/png"));
+        }
+        String acceso = get(anonimo, "/login").body();
+        assertTrue(acceso.contains("/img/vitralux-logo.png"));
+    }
+
+    @Test
     void instaladorSoloPuedeConsultarYModificarSusAsignaciones() throws Exception {
         OrdenTrabajo orden = ordenes.crear(venta().getId());
         Usuario asignado = usuario(Rol.INSTALADOR);
@@ -160,12 +182,14 @@ class EntregaFinalTests {
         HttpClient cliente = ingresar(usuario(Rol.ADMINISTRADOR));
         String ingles = get(cliente, "/?lang=en").body();
         assertTrue(ingles.contains("Dashboard"));
-        assertTrue(ingles.contains("Open installations"));
+        assertTrue(ingles.contains("Active installations"));
         assertTrue(get(cliente, "/clientes").body().contains("New customer"));
         for (String ruta : List.of("/ordenes", "/ordenes?pendientes=true", "/ordenes/nueva",
                 "/instalaciones", "/instalaciones/nueva", "/reportes", "/usuarios/nuevo",
                 "/clientes/nuevo", "/productos/nuevo", "/cotizaciones/nueva")) {
-            assertEquals(200, get(cliente, ruta).statusCode(), ruta);
+            HttpResponse<String> pantalla = get(cliente, ruta);
+            assertEquals(200, pantalla.statusCode(), ruta);
+            assertTrue(pantalla.body().contains("class=\"back-panel\""), ruta);
         }
         assertTrue(get(cliente, "/?lang=es").body().contains("Panel principal"));
         assertTrue(get(cliente, "/productos").body().contains("Nuevo registro"));

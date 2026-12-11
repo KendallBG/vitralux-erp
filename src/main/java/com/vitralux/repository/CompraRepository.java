@@ -11,6 +11,9 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
     @EntityGraph(attributePaths = "proveedor")
     List<Compra> findAllByOrderByIdDesc();
 
+    @EntityGraph(attributePaths = "proveedor")
+    List<Compra> findTop5ByOrderByIdDesc();
+
     @EntityGraph(attributePaths = {"proveedor", "detalles", "detalles.material"})
     Optional<Compra> findOneById(Long id);
 

@@ -23,7 +23,7 @@ public class SeguridadConfig {
     @Bean
     public SecurityFilterChain filtroDeSeguridad(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(reglas -> reglas
-                .requestMatchers("/login", "/error", "/css/**", "/favicon.ico").permitAll()
+                .requestMatchers("/login", "/error", "/css/**", "/img/**", "/favicon.ico").permitAll()
                 .requestMatchers("/reportes", "/reportes/**").hasRole("ADMINISTRADOR")
                 .requestMatchers("/instalaciones/nueva").hasRole("ADMINISTRADOR")
                 .requestMatchers("/instalaciones", "/instalaciones/**")
